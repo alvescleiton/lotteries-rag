@@ -28,7 +28,7 @@ Nada de conta, pedidos ou pagamentos. Documentos: regras públicas da CAIXA e FA
 Primeiro na mão, depois com LangChain, para entender o que o framework abstrai.
 
 ## Etapas
-- [ ] 0. Ambiente: Node (nvm), Git, Docker, projeto Next.js, docker-compose com pgvector, DBeaver, chave da API
+- [x] 0. Ambiente: Node (nvm), Git, Docker, projeto Next.js, docker-compose com pgvector, DBeaver, chave da API
 - [ ] 1. Primeira chamada ao Claude via SDK (script perguntar.ts simples)
 - [ ] 2. Embeddings com Transformers.js + similaridade entre frases calculada na mão
 - [ ] 3. Banco: tabela chunks, INSERT e busca com <=> (SQL na mão, com pg)
