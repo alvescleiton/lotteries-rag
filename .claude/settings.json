@@ -1,6 +1,6 @@
 {
   "outputStyle": "Professor",
   "permissions": {
-    "deny": ["Edit", "Write", "NotebookEdit"]
+    "deny": ["Edit", "Write", "NotebookEdit", "Read(./.env)", "Read(./.env.local)"]
   }
 }
