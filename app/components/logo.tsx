@@ -26,7 +26,7 @@ export function Logo() {
   return (
     <span className="flex items-center gap-3">
       <LogoMark />
-      <span className="text-base leading-tight font-semibold tracking-tight sm:text-lg">
+      <span className="sr-only leading-tight font-semibold tracking-tight sm:not-sr-only sm:text-lg">
         Tira-dúvidas das Loterias
       </span>
     </span>

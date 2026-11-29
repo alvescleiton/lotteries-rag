@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ChatMessage, type Message } from "./chat-message";
-import { Logo, LogoMark } from "./logo";
+import { LogoMark } from "./logo";
+import { SiteHeader } from "./site-header";
 
 const SUGGESTIONS = [
   { game: "Mega-Sena", question: "Quantos números posso marcar na Mega-Sena?" },
@@ -111,20 +112,7 @@ export function Chat() {
 
   return (
     <div className="flex h-dvh flex-col bg-zinc-50 text-zinc-900 dark:bg-zinc-900 dark:text-zinc-100">
-      <header className="shrink-0 border-b border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-800">
-        <div className="mx-auto flex min-h-16 max-w-3xl items-center justify-between gap-4 px-4 sm:px-6">
-          <Logo />
-          {!isEmpty && (
-            <button
-              type="button"
-              onClick={startOver}
-              className={`min-h-11 shrink-0 rounded-full px-4 text-sm font-medium text-emerald-800 transition-colors hover:bg-emerald-50 dark:text-emerald-300 dark:hover:bg-zinc-700 ${FOCUS_RING}`}
-            >
-              Nova conversa
-            </button>
-          )}
-        </div>
-      </header>
+      <SiteHeader current="chat" />
 
       <main className="min-h-0 flex-1 overflow-y-auto">
         {isEmpty ? (
@@ -246,10 +234,21 @@ export function Chat() {
               </svg>
             </button>
           </form>
-          <p className="mt-2 text-center text-xs text-zinc-600 dark:text-zinc-300">
-            As respostas ainda não consultam documentos. Confira no site da
-            CAIXA.
-          </p>
+          <div className="mt-1 flex min-h-11 items-center justify-between gap-4 px-3">
+            <p className="text-xs text-zinc-600 dark:text-zinc-300">
+              As respostas ainda não consultam documentos. Confira no site da
+              CAIXA.
+            </p>
+            {!isEmpty && (
+              <button
+                type="button"
+                onClick={startOver}
+                className={`min-h-11 shrink-0 rounded-full px-3 text-sm font-medium text-emerald-800 hover:underline dark:text-emerald-300 ${FOCUS_RING}`}
+              >
+                Nova conversa
+              </button>
+            )}
+          </div>
         </div>
       </footer>
     </div>

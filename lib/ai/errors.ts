@@ -5,3 +5,7 @@ export class AIUnavailableError extends Error {
     super('O serviço de IA está indisponível', options)
   }
 }
+
+export class InvalidDocumentError extends Error {
+  override name = 'InvalidDocumentError'
+}

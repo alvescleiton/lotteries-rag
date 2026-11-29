@@ -16,7 +16,7 @@ Nada de conta, pedidos ou pagamentos. Documentos: regras públicas da CAIXA e FA
 - Transformers.js + Xenova/multilingual-e5-small (embeddings locais, 384 dimensões,
   prefixos "passage: " e "query: ")
 - Postgres + pgvector via Docker Compose
-- LangChain.js (leitura de PDF, chunking, versão "framework" do agente)
+- unpdf (leitura de PDF) e LangChain.js (chunking, versão "framework" do agente)
 - Zod
 
 ## Estrutura
