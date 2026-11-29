@@ -10,6 +10,8 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
+    "@langchain/core": "^1.5.1",
+    "@langchain/textsplitters": "^1.0.2",
     "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0",

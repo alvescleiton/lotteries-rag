@@ -1,5 +1,6 @@
 import { InvalidDocumentError } from '@/lib/ai/errors'
 import { readPdf } from '@/lib/ai/read-pdf'
+import { splitPages } from '@/lib/ai/split-pages'
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024
 
@@ -24,7 +25,7 @@ export async function POST(request: Request) {
   try {
     const data = new Uint8Array(await file.arrayBuffer())
     const { pageCount, pages } = await readPdf(data)
-    const chunks = pages.map(({ number, text }) => ({ page: number, content: text }))
+    const chunks = await splitPages(pages)
 
     return Response.json({
       fileName: file.name, pageCount, chunks

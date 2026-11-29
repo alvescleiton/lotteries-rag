@@ -37,7 +37,7 @@ Primeiro na mão, depois com LangChain, para entender o que o framework abstrai.
 ## Etapas
 - [x] 0. Ambiente
 - [x] 1. Chat: tela + rota de API + Claude (ainda sem documentos)
-- [ ] 2. Importação: tela de upload, leitura do PDF e chunks visíveis na tela
+- [x] 2. Importação: tela de upload, leitura do PDF e chunks visíveis na tela
 - [ ] 3. Embeddings + pgvector: salvar os chunks e buscar por similaridade
 - [ ] 4. RAG: chat responde só pelos documentos, com fonte e painel de debug
 - [ ] 5. Agente na mão: busca vira ferramenta
