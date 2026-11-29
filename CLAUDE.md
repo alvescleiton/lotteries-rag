@@ -28,9 +28,15 @@ Nada de conta, pedidos ou pagamentos. Documentos: regras públicas da CAIXA e FA
 ## Princípio didático
 Primeiro na mão, depois com LangChain, para entender o que o framework abstrai.
 
+## Regra de ouro
+- Responder SOMENTE com base nos documentos importados no banco vetorial.
+- Sem informação nos documentos: "Não encontrei essa informação nos documentos."
+- Sem busca na internet e sem usar o conhecimento prévio do modelo como fonte.
+- Toda resposta cita a fonte (documento e trecho).
+
 ## Etapas
 - [x] 0. Ambiente
-- [ ] 1. Chat: tela + rota de API + Claude (ainda sem documentos)
+- [x] 1. Chat: tela + rota de API + Claude (ainda sem documentos)
 - [ ] 2. Importação: tela de upload, leitura do PDF e chunks visíveis na tela
 - [ ] 3. Embeddings + pgvector: salvar os chunks e buscar por similaridade
 - [ ] 4. RAG: chat responde só pelos documentos, com fonte e painel de debug
