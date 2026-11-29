@@ -1,0 +1,6 @@
+{
+  "outputStyle": "Professor",
+  "permissions": {
+    "deny": ["Edit", "Write", "NotebookEdit"]
+  }
+}
