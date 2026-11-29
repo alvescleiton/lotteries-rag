@@ -20,24 +20,23 @@ Nada de conta, pedidos ou pagamentos. Documentos: regras públicas da CAIXA e FA
 - Zod
 
 ## Estrutura
-- lib/ia/   → núcleo de IA em TS puro, SEM depender do Next (embeddings, db, ingestão, agente)
-- scripts/  → demos no terminal (importar, buscar, perguntar), rodando com tsx
-- app/      → páginas e rotas de API, só como "casca" que chama lib/ia
+- lib/ai/  → núcleo de IA em TS puro, SEM depender do Next
+- app/     → telas e rotas de API, só como "casca" que chama lib/ai
+- Código em inglês. Mensagens ao usuário e prompts em português.
+- Testes manuais pelo navegador, sem scripts de terminal.
 
 ## Princípio didático
 Primeiro na mão, depois com LangChain, para entender o que o framework abstrai.
 
 ## Etapas
-- [x] 0. Ambiente: Node (nvm), Git, Docker, projeto Next.js, docker-compose com pgvector, DBeaver, chave da API
-- [ ] 1. Primeira chamada ao Claude via SDK (script perguntar.ts simples)
-- [ ] 2. Embeddings com Transformers.js + similaridade entre frases calculada na mão
-- [ ] 3. Banco: tabela chunks, INSERT e busca com <=> (SQL na mão, com pg)
-- [ ] 4. Ingestão: LangChain (loader + splitter) → embeddings → Postgres (script importar.ts)
-- [ ] 5. RAG fixo: busca → prompt com trechos → Claude responde citando a fonte
-- [ ] 6. Agente na mão: busca vira ferramenta, loop de tool calling com o SDK
-- [ ] 7. Mesmo agente com LangChain (comparar com a versão manual)
-- [ ] 8. Rotas de API + front: tela de importação, chat e painel de debug
-- [ ] 9. Preparar a apresentação para o time
+- [x] 0. Ambiente
+- [ ] 1. Chat: tela + rota de API + Claude (ainda sem documentos)
+- [ ] 2. Importação: tela de upload, leitura do PDF e chunks visíveis na tela
+- [ ] 3. Embeddings + pgvector: salvar os chunks e buscar por similaridade
+- [ ] 4. RAG: chat responde só pelos documentos, com fonte e painel de debug
+- [ ] 5. Agente na mão: busca vira ferramenta
+- [ ] 6. Mesmo agente com LangChain (comparar)
+- [ ] 7. Apresentação para o time
 
 ## Onde parei
 (atualizo aqui ao fim de cada sessão)

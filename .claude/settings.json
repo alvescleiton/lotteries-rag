@@ -1,6 +1,18 @@
 {
   "outputStyle": "Professor",
   "permissions": {
-    "deny": ["Edit", "Write", "NotebookEdit", "Read(./.env)", "Read(./.env.local)"]
+    "deny": [
+      "Edit(/lib/**)",
+      "Edit(/app/api/**)",
+      "Edit(/.claude/**)",
+      "Edit(/.env*)",
+      "Edit(/*.json)",
+      "Edit(/*.ts)",
+      "Edit(/*.yml)",
+      "Edit(/*.md)",
+      "NotebookEdit",
+      "Read(./.env)",
+      "Read(./.env.local)"
+    ]
   }
 }
