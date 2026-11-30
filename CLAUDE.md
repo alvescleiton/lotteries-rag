@@ -50,6 +50,16 @@ Primeiro na mão, depois com LangChain, para entender o que o framework abstrai.
 - [ ] 7. Apresentação para o time
 
 ## Onde parei
-Etapa 3 concluída: ingestão (PDF → chunks → embeddings → pgvector) e busca por similaridade em /search.
-Próximo: etapa 4 (RAG no chat, com fonte e painel de debug).
-Observado: perguntas fora do assunto chegam a 0,81 de similaridade; não dá para confiar só em um corte.
+Etapa 4 concluída: o chat responde só pelos documentos, com citação (blocos search_result),
+painel de debug e "Passo a passo" do fluxo.
+Próximo: etapa 5 (agente na mão: a busca vira ferramenta).
+
+Limitações conhecidas:
+- A busca usa só a última pergunta; "E a Lotofácil?" perde o contexto (a etapa 5 deve resolver).
+- Perguntas fora do assunto chegam a 0,81 de similaridade; não dá para confiar só em um corte.
+- Sem login; Debug, Passo a passo e /search expõem os trechos. Só serve para estudo local.
+- A pergunta, o histórico e os trechos vão para a API da Anthropic.
+
+Ideias para a apresentação:
+- Comparar RAG com enviar o documento inteiro (custo, tempo, acertos).
+- "O vetor serve para achar; o texto serve para responder."
