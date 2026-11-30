@@ -27,8 +27,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const answer = await ask(result.data.messages)
-    return Response.json({ answer })
+    return Response.json(await ask(result.data.messages))
   } catch (error) {
     console.error('[chat]', error)
 

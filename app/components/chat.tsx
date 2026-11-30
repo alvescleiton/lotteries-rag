@@ -22,26 +22,35 @@ const FOCUS_RING =
 
 /**
  * Contrato com a rota:
- * POST /api/chat  { messages: Message[] }
- *   2xx  → { answer: string }
+ * POST /api/chat  { messages: { role, content }[] }
+ *   2xx  → { answer: string, sources?: Source[], debug?: Debug }
  *   erro → { error: string } (texto mostrado ao usuário)
  */
 async function requestAnswer(
   messages: Message[],
   signal: AbortSignal,
-): Promise<string> {
+): Promise<Message> {
   const response = await fetch("/api/chat", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ messages }),
+    // Fontes e debug ficam só na tela; o histórico leva apenas o texto.
+    body: JSON.stringify({
+      messages: messages.map(({ role, content }) => ({ role, content })),
+    }),
     signal,
   });
 
-  const data: { answer?: unknown; error?: unknown } | null = await response
-    .json()
-    .catch(() => null);
+  const data:
+    | (Pick<Message, "sources" | "debug"> & {
+        answer?: unknown;
+        error?: unknown;
+      })
+    | null = await response.json().catch(() => null);
 
-  if (response.ok && typeof data?.answer === "string") return data.answer;
+  if (response.ok && typeof data?.answer === "string") {
+    const { answer, sources, debug } = data;
+    return { role: "assistant", content: answer, sources, debug };
+  }
   if (typeof data?.error === "string") throw new Error(data.error);
   if (response.status === 404) {
     throw new Error("A rota POST /api/chat ainda não existe.");
@@ -75,7 +84,7 @@ export function Chat() {
     try {
       const answer = await requestAnswer(history, controller.signal);
       if (controller.signal.aborted) return;
-      setMessages([...history, { role: "assistant", content: answer }]);
+      setMessages([...history, answer]);
     } catch (cause) {
       if (controller.signal.aborted) return;
       // fetch lança TypeError quando não consegue falar com o servidor.
