@@ -11,7 +11,7 @@ const SUGGESTIONS = [
     topic: "Teimosinha",
     question: "Por quantos concursos posso repetir um jogo da Lotofácil?",
   },
-  { topic: "Formas de jogar", question: "Como funciona o Faça Seu Jogo?" },
+  { topic: "Prêmios", question: "Até quando posso resgatar um prêmio?" },
 ];
 
 const GENERIC_ERROR =
@@ -133,7 +133,7 @@ export function Chat() {
               Qual é a sua dúvida?
             </h1>
             <p className="mt-3 text-lg text-zinc-600 dark:text-zinc-300">
-              Pergunte como funciona o Sorte Online ou comece por uma destas.
+              Pergunte sobre as loterias ou comece por uma destas.
             </p>
             <ul
               aria-label="Sugestões de pergunta"

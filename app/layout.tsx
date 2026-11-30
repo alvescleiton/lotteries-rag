@@ -5,8 +5,8 @@ import "./globals.css";
 const onest = Onest({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Tira-dúvidas do Sorte Online",
-  description: "Pergunte como funciona o Sorte Online e as loterias oferecidas.",
+  title: "Tira-dúvidas das Loterias",
+  description: "Pergunte sobre as loterias e receba respostas com a fonte.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

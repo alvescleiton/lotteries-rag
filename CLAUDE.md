@@ -1,13 +1,11 @@
-# Tira-dúvidas do Sorte Online (RAG + Agente)
+# Tira-dúvidas das Loterias (RAG + Agente)
 
 ## Objetivo
-Projeto de estudo para eu aprender RAG e agentes, e depois apresentar ao time.
-O Sorte Online intermedeia apostas nas loterias da CAIXA (não tem vínculo com a CAIXA).
-Escopo: perguntas informativas sobre como funciona o Sorte Online e as loterias oferecidas
-(formas de apostar, datas dos sorteios e teimosinhas).
+Projeto de estudo de RAG e agentes.
+Escopo: perguntas informativas sobre loterias (formas de apostar, sorteios, prêmios).
 Fora do escopo: acessar conta, consultar pedidos, fazer apostas ou pagamentos.
 O assistente só explica; não executa nada nem vê dados de usuário.
-Documentos: material público sobre o Sorte Online importado pela tela de documentos.
+Documentos: material público importado pela tela de documentos (não versionado).
 
 ## Ambiente
 - Windows + WSL (Ubuntu). TUDO é instalado e roda dentro do WSL:
