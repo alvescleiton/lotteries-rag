@@ -6,9 +6,12 @@ import { LogoMark } from "./logo";
 import { SiteHeader } from "./site-header";
 
 const SUGGESTIONS = [
-  { game: "Mega-Sena", question: "Quantos números posso marcar na Mega-Sena?" },
-  { game: "Lotofácil", question: "Com quantos acertos se ganha na Lotofácil?" },
-  { game: "Quina", question: "Como funciona a aposta da Quina?" },
+  { topic: "Sorteios", question: "Em quais dias a Mega-Sena é sorteada?" },
+  {
+    topic: "Teimosinha",
+    question: "Por quantos concursos posso repetir um jogo da Lotofácil?",
+  },
+  { topic: "Formas de jogar", question: "Como funciona o Faça Seu Jogo?" },
 ];
 
 const GENERIC_ERROR =
@@ -121,21 +124,21 @@ export function Chat() {
               Qual é a sua dúvida?
             </h1>
             <p className="mt-3 text-lg text-zinc-600 dark:text-zinc-300">
-              Pergunte sobre as regras das loterias ou comece por uma destas.
+              Pergunte como funciona o Sorte Online ou comece por uma destas.
             </p>
             <ul
               aria-label="Sugestões de pergunta"
               className="mt-8 grid gap-3 sm:grid-cols-3"
             >
-              {SUGGESTIONS.map(({ game, question }) => (
-                <li key={game}>
+              {SUGGESTIONS.map(({ topic, question }) => (
+                <li key={topic}>
                   <button
                     type="button"
                     onClick={() => ask(question)}
                     className={`h-full w-full rounded-2xl border border-zinc-200 bg-white p-4 text-left transition-colors hover:border-emerald-600 hover:bg-emerald-50 dark:border-zinc-700 dark:bg-zinc-800 dark:hover:border-emerald-400 dark:hover:bg-zinc-700 ${FOCUS_RING}`}
                   >
                     <span className="block font-semibold text-emerald-800 dark:text-emerald-300">
-                      {game}
+                      {topic}
                     </span>
                     <span className="mt-1 block text-sm leading-relaxed text-zinc-600 dark:text-zinc-300">
                       {question}

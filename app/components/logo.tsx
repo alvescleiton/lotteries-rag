@@ -27,7 +27,7 @@ export function Logo() {
     <span className="flex items-center gap-3">
       <LogoMark />
       <span className="sr-only leading-tight font-semibold tracking-tight sm:not-sr-only sm:text-lg">
-        Tira-dúvidas das Loterias
+        Tira-dúvidas do Sorte Online
       </span>
     </span>
   );
