@@ -235,10 +235,6 @@ export function Chat() {
             </button>
           </form>
           <div className="mt-1 flex min-h-11 items-center justify-between gap-4 px-3">
-            <p className="text-xs text-zinc-600 dark:text-zinc-300">
-              As respostas ainda não consultam documentos. Confira no site da
-              CAIXA.
-            </p>
             {!isEmpty && (
               <button
                 type="button"
