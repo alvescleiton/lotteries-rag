@@ -38,11 +38,13 @@ Primeiro na mão, depois com LangChain, para entender o que o framework abstrai.
 - [x] 0. Ambiente
 - [x] 1. Chat: tela + rota de API + Claude (ainda sem documentos)
 - [x] 2. Importação: tela de upload, leitura do PDF e chunks visíveis na tela
-- [ ] 3. Embeddings + pgvector: salvar os chunks e buscar por similaridade
+- [x] 3. Embeddings + pgvector: salvar os chunks e buscar por similaridade
 - [ ] 4. RAG: chat responde só pelos documentos, com fonte e painel de debug
 - [ ] 5. Agente na mão: busca vira ferramenta
 - [ ] 6. Mesmo agente com LangChain (comparar)
 - [ ] 7. Apresentação para o time
 
 ## Onde parei
-(atualizo aqui ao fim de cada sessão)
+Etapa 3 concluída: ingestão (PDF → chunks → embeddings → pgvector) e busca por similaridade em /search.
+Próximo: etapa 4 (RAG no chat, com fonte e painel de debug).
+Observado: perguntas fora do assunto chegam a 0,81 de similaridade; não dá para confiar só em um corte.
