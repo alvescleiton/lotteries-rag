@@ -3,8 +3,13 @@
 import { useRef, useState } from "react";
 import { SiteHeader } from "./site-header";
 
-type Chunk = { page: number; content: string; embedding?: number[] };
-type ImportResult = { fileName: string; pageCount: number; chunks: Chunk[] };
+type Chunk = { page: number; content: string };
+type ImportResult = {
+  fileName: string;
+  pageCount: number;
+  chunks: Chunk[];
+  saved?: boolean;
+};
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
 
@@ -21,7 +26,7 @@ function count(total: number, singular: string, plural: string) {
 /**
  * Contrato com a rota:
  * POST /api/documents  (multipart/form-data, campo "file")
- *   2xx  → { fileName, pageCount, chunks: { page, content, embedding? }[] }
+ *   2xx  → { fileName, pageCount, chunks: { page, content }[], saved? }
  *   erro → { error: string } (texto mostrado ao usuário)
  */
 async function importFile(file: File): Promise<ImportResult> {
@@ -38,8 +43,8 @@ async function importFile(file: File): Promise<ImportResult> {
     data.pageCount !== undefined &&
     Array.isArray(data.chunks)
   ) {
-    const { fileName, pageCount, chunks } = data;
-    return { fileName, pageCount, chunks };
+    const { fileName, pageCount, chunks, saved } = data;
+    return { fileName, pageCount, chunks, saved };
   }
   if (typeof data?.error === "string") throw new Error(data.error);
   if (response.status === 404) {
@@ -95,8 +100,8 @@ export function Documents() {
             Documentos
           </h1>
           <p className="mt-3 text-lg text-zinc-600 dark:text-zinc-300">
-            Importe um PDF e veja os trechos extraídos dele. Por enquanto, nada
-            é salvo.
+            Importe um PDF e veja os trechos extraídos dele. Importar de novo
+            um arquivo com o mesmo nome substitui o anterior.
           </p>
 
           <div
@@ -164,8 +169,16 @@ export function Documents() {
                 {count(result.pageCount, "página", "páginas")},{" "}
                 {count(result.chunks.length, "trecho", "trechos")}
               </p>
+              {result.saved && (
+                <p
+                  role="status"
+                  className="mt-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-100"
+                >
+                  Documento salvo no banco de dados.
+                </p>
+              )}
               <ol className="mt-5 flex flex-col gap-3">
-                {result.chunks.map(({ page, content, embedding }, index) => (
+                {result.chunks.map(({ page, content }, index) => (
                   <li
                     key={index}
                     className="rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-700 dark:bg-zinc-800"
@@ -180,18 +193,7 @@ export function Documents() {
                     </div>
                     <p className="mt-2 max-h-72 overflow-y-auto leading-relaxed wrap-anywhere whitespace-pre-wrap">
                       {content}
-                    </p>
-                    {embedding && (
-                      <p className="mt-3 border-t border-zinc-200 pt-3 font-mono text-xs wrap-anywhere text-zinc-600 dark:border-zinc-700 dark:text-zinc-300">
-                        Vetor com {embedding.length} dimensões: [
-                        {embedding
-                          .slice(0, 5)
-                          .map((value) => value.toFixed(4))
-                          .join(", ")}
-                        , …]
-                      </p>
-                    )}
-                  </li>
+                    </p>                  </li>
                 ))}
               </ol>
             </section>
