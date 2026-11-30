@@ -1,9 +1,13 @@
-# Tira-dúvidas das Loterias (RAG + Agente)
+# Tira-dúvidas do Sorte Online (RAG + Agente)
 
 ## Objetivo
 Projeto de estudo para eu aprender RAG e agentes, e depois apresentar ao time.
-Escopo: só perguntas sobre REGRAS das loterias (Mega-Sena, Lotofácil, Quina...).
-Nada de conta, pedidos ou pagamentos. Documentos: regras públicas da CAIXA e FAQ público.
+O Sorte Online intermedeia apostas nas loterias da CAIXA (não tem vínculo com a CAIXA).
+Escopo: perguntas informativas sobre como funciona o Sorte Online e as loterias oferecidas
+(formas de apostar, datas dos sorteios e teimosinhas).
+Fora do escopo: acessar conta, consultar pedidos, fazer apostas ou pagamentos.
+O assistente só explica; não executa nada nem vê dados de usuário.
+Documentos: material público sobre o Sorte Online importado pela tela de documentos.
 
 ## Ambiente
 - Windows + WSL (Ubuntu). TUDO é instalado e roda dentro do WSL:
@@ -33,6 +37,7 @@ Primeiro na mão, depois com LangChain, para entender o que o framework abstrai.
 - Sem informação nos documentos: "Não encontrei essa informação nos documentos."
 - Sem busca na internet e sem usar o conhecimento prévio do modelo como fonte.
 - Toda resposta cita a fonte (documento e trecho).
+- Informações que mudam (valores, horários, prazos) são apresentadas com a data do documento, quando o documento informar.
 
 ## Etapas
 - [x] 0. Ambiente
