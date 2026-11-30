@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { SiteHeader } from "./site-header";
 
-type Chunk = { page: number; content: string };
+type Chunk = { page: number; content: string; embedding?: number[] };
 type ImportResult = { fileName: string; pageCount: number; chunks: Chunk[] };
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
@@ -21,7 +21,7 @@ function count(total: number, singular: string, plural: string) {
 /**
  * Contrato com a rota:
  * POST /api/documents  (multipart/form-data, campo "file")
- *   2xx  → { fileName, pageCount, chunks: { page, content }[] }
+ *   2xx  → { fileName, pageCount, chunks: { page, content, embedding? }[] }
  *   erro → { error: string } (texto mostrado ao usuário)
  */
 async function importFile(file: File): Promise<ImportResult> {
@@ -165,7 +165,7 @@ export function Documents() {
                 {count(result.chunks.length, "trecho", "trechos")}
               </p>
               <ol className="mt-5 flex flex-col gap-3">
-                {result.chunks.map(({ page, content }, index) => (
+                {result.chunks.map(({ page, content, embedding }, index) => (
                   <li
                     key={index}
                     className="rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-700 dark:bg-zinc-800"
@@ -181,6 +181,16 @@ export function Documents() {
                     <p className="mt-2 max-h-72 overflow-y-auto leading-relaxed wrap-anywhere whitespace-pre-wrap">
                       {content}
                     </p>
+                    {embedding && (
+                      <p className="mt-3 border-t border-zinc-200 pt-3 font-mono text-xs wrap-anywhere text-zinc-600 dark:border-zinc-700 dark:text-zinc-300">
+                        Vetor com {embedding.length} dimensões: [
+                        {embedding
+                          .slice(0, 5)
+                          .map((value) => value.toFixed(4))
+                          .join(", ")}
+                        , …]
+                      </p>
+                    )}
                   </li>
                 ))}
               </ol>

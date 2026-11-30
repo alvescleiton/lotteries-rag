@@ -1,6 +1,7 @@
 import { InvalidDocumentError } from '@/lib/ai/errors'
 import { readPdf } from '@/lib/ai/read-pdf'
 import { splitPages } from '@/lib/ai/split-pages'
+import { embedPassages } from '@/lib/ai/embeddings'
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024
 
@@ -26,9 +27,12 @@ export async function POST(request: Request) {
     const data = new Uint8Array(await file.arrayBuffer())
     const { pageCount, pages } = await readPdf(data)
     const chunks = await splitPages(pages)
+    const embeddings = await embedPassages(chunks.map((chunk) => chunk.content))
 
     return Response.json({
-      fileName: file.name, pageCount, chunks
+      fileName: file.name,
+      pageCount,
+      chunks: chunks.map((chunk, index) => ({ ...chunk, embedding: embeddings[index] })),
     })
   } catch (error) {
     if (error instanceof InvalidDocumentError) {
