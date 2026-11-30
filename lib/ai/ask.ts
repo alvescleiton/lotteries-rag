@@ -1,6 +1,7 @@
 import Anthropic from '@anthropic-ai/sdk'
 import { AIUnavailableError } from './errors'
-import { searchChunks, type SearchResult } from './search'
+import { embedQuery } from './embeddings'
+import { findSimilarChunks, type SearchResult } from './search'
 
 // RAG (Retrieval-Augmented Generation) em três movimentos:
 //   1. Retrieval:  buscar no banco os trechos mais próximos da pergunta
@@ -45,6 +46,8 @@ export type Answer = {
     stopReason: string | null
     inputTokens: number
     outputTokens: number
+    queryEmbedding: number[]
+    timings: { embedMs: number; searchMs: number; generateMs: number }
   }
 }
 
@@ -126,10 +129,22 @@ async function generate(messages: ChatMessage[], retrieved: SearchResult[]) {
   }
 }
 
-// Orquestra o fluxo: buscar, gerar e conferir a fonte.
+// Orquestra o fluxo: vetorizar, buscar, gerar e conferir a fonte.
 export async function ask(messages: ChatMessage[]): Promise<Answer> {
   // Limitação: a busca usa só a última pergunta. "E na Quina?" perde o contexto.
-  const retrieved = await searchChunks(messages[messages.length - 1].content)
+  const question = messages[messages.length - 1].content
+
+  const startedAt = performance.now()
+  const queryEmbedding = await embedQuery(question)
+  const embeddedAt = performance.now()
+  const retrieved = await findSimilarChunks(queryEmbedding)
+  const searchedAt = performance.now()
+
+  const timings = {
+    embedMs: embeddedAt - startedAt,
+    searchMs: searchedAt - embeddedAt,
+    generateMs: 0,
+  }
 
   // Banco vazio: nem chama o modelo.
   if (retrieved.length === 0) {
@@ -143,11 +158,14 @@ export async function ask(messages: ChatMessage[]): Promise<Answer> {
         stopReason: null,
         inputTokens: 0,
         outputTokens: 0,
+        queryEmbedding,
+        timings,
       },
     }
   }
 
   const response = await generate(messages, retrieved)
+  timings.generateMs = performance.now() - searchedAt
 
   console.log('[ask]', response.stop_reason, response.usage)
 
@@ -165,6 +183,8 @@ export async function ask(messages: ChatMessage[]): Promise<Answer> {
     stopReason: response.stop_reason,
     inputTokens: response.usage.input_tokens,
     outputTokens: response.usage.output_tokens,
+    queryEmbedding,
+    timings,
   }
 
   if (response.stop_reason === 'refusal') {

@@ -18,6 +18,8 @@ export type Debug = {
   stopReason: string | null;
   inputTokens: number;
   outputTokens: number;
+  queryEmbedding?: number[];
+  timings?: { embedMs: number; searchMs: number; generateMs: number };
 };
 
 export type Message = {
@@ -51,6 +53,143 @@ function Sources({ sources }: { sources: Source[] }) {
             <blockquote className={EXCERPT}>{citedText}</blockquote>
           </li>
         ))}
+      </ol>
+    </details>
+  );
+}
+
+function Step({
+  title,
+  tool,
+  ms,
+  children,
+}: {
+  title: string;
+  tool: string;
+  ms?: number;
+  children: React.ReactNode;
+}) {
+  return (
+    <li className={CARD}>
+      <p className="font-semibold">{title}</p>
+      <p className="text-xs text-zinc-600 tabular-nums dark:text-zinc-300">
+        {tool}
+        {ms !== undefined && ` · ${Math.round(ms)} ms`}
+      </p>
+      <div className="mt-2 flex flex-col gap-1 leading-relaxed wrap-anywhere">
+        {children}
+      </div>
+    </li>
+  );
+}
+
+const CODE =
+  "rounded-lg bg-zinc-100 px-2 py-1 font-mono text-xs dark:bg-zinc-900";
+
+function Walkthrough({
+  question,
+  answer,
+  sources,
+  debug,
+}: {
+  question: string;
+  answer: string;
+  sources: Source[];
+  debug: Debug;
+}) {
+  const { queryEmbedding, timings, retrieved, rawAnswer, model } = debug;
+  const refused = debug.stopReason === "refusal";
+
+  return (
+    <details className="mt-1 text-sm">
+      <summary className={`${SUMMARY} text-zinc-600 dark:text-zinc-300`}>
+        Passo a passo
+      </summary>
+      <ol className="mt-2 flex flex-col gap-2">
+        <Step title="1. A pergunta foi digitada" tool="Next.js">
+          <p className={CODE}>{question}</p>
+        </Step>
+
+        <Step
+          title="2. A pergunta virou números"
+          tool="Transformers.js + multilingual-e5-small"
+          ms={timings?.embedMs}
+        >
+          <p className={CODE}>query: {question}</p>
+          {queryEmbedding ? (
+            <>
+              <p>Vetor com {queryEmbedding.length} números. Os primeiros:</p>
+              <p className={CODE}>
+                [
+                {queryEmbedding
+                  .slice(0, 8)
+                  .map((value) => value.toFixed(4))
+                  .join(", ")}
+                , …]
+              </p>
+            </>
+          ) : (
+            <p>O vetor ainda não é enviado pelo servidor.</p>
+          )}
+        </Step>
+
+        <Step
+          title={`3. O banco achou os ${retrieved.length} trechos mais próximos`}
+          tool="Postgres + pgvector"
+          ms={timings?.searchMs}
+        >
+          <ol className="flex flex-col gap-1">
+            {retrieved.map(
+              ({ documentName, page, content, similarity }, index) => (
+                <li key={index} className={CODE}>
+                  <span className="tabular-nums">{similarity.toFixed(3)}</span>{" "}
+                  · {documentName}, página {page}
+                  <span className="mt-1 line-clamp-2">{content}</span>
+                </li>
+              ),
+            )}
+          </ol>
+        </Step>
+
+        {model === null ? (
+          <Step title="4. O modelo não foi chamado" tool="Nenhum trecho">
+            <p>Sem documentos no banco, a resposta sai direto do sistema.</p>
+          </Step>
+        ) : (
+          <>
+            <Step
+              title="4. Pergunta e trechos foram para a IA"
+              tool={`API da Anthropic · ${model}`}
+              ms={timings?.generateMs}
+            >
+              <p>
+                Enviados {retrieved.length} trechos, a pergunta e o histórico da
+                conversa: {debug.inputTokens} tokens de entrada.
+              </p>
+            </Step>
+
+            <Step
+              title="5. A IA respondeu"
+              tool={`${debug.outputTokens} tokens de saída`}
+            >
+              <p className={`${CODE} whitespace-pre-wrap`}>
+                {rawAnswer || "(vazia)"}
+              </p>
+              <p>Trechos citados: {sources.length}</p>
+            </Step>
+
+            <Step title="6. O sistema conferiu a fonte" tool="Regra no código">
+              <p>
+                {refused
+                  ? "O modelo recusou a pergunta."
+                  : sources.length > 0
+                    ? "Há fonte: a resposta da IA foi exibida."
+                    : "Não há fonte: o sistema não entrega a resposta da IA como válida."}
+              </p>
+              <p className={`${CODE} whitespace-pre-wrap`}>{answer}</p>
+            </Step>
+          </>
+        )}
       </ol>
     </details>
   );
@@ -99,7 +238,13 @@ function DebugPanel({ debug }: { debug: Debug }) {
   );
 }
 
-export function ChatMessage({ role, content, sources, debug }: Message) {
+export function ChatMessage({
+  role,
+  content,
+  sources,
+  debug,
+  question,
+}: Message & { question?: string }) {
   if (role === "user") {
     return (
       <div className="flex justify-end">
@@ -120,6 +265,14 @@ export function ChatMessage({ role, content, sources, debug }: Message) {
           {content}
         </p>
         {sources && sources.length > 0 && <Sources sources={sources} />}
+        {debug && question && (
+          <Walkthrough
+            question={question}
+            answer={content}
+            sources={sources ?? []}
+            debug={debug}
+          />
+        )}
         {debug && <DebugPanel debug={debug} />}
       </div>
     </div>

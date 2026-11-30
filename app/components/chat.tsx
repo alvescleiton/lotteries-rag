@@ -167,7 +167,11 @@ export function Chat() {
               className="flex flex-col gap-6"
             >
               {messages.map((message, index) => (
-                <ChatMessage key={index} {...message} />
+                <ChatMessage
+                  key={index}
+                  {...message}
+                  question={messages[index - 1]?.content}
+                />
               ))}
             </div>
 

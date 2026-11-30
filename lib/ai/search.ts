@@ -10,9 +10,8 @@ export type SearchResult = {
   similarity: number
 }
 
-export async function searchChunks(query: string, limit = TOP_K): Promise<SearchResult[]> {
-  const embedding = await embedQuery(query)
-
+// Procura no banco os trechos mais próximos de um vetor.
+export async function findSimilarChunks(embedding: number[], limit = TOP_K): Promise<SearchResult[]> {
   const { rows } = await getPool().query<SearchResult>(
     `select d.name as "documentName",
             c.page,
@@ -26,4 +25,9 @@ export async function searchChunks(query: string, limit = TOP_K): Promise<Search
   )
 
   return rows
+}
+
+// Atalho usado pela tela /search: texto → vetor → busca.
+export async function searchChunks(query: string, limit = TOP_K): Promise<SearchResult[]> {
+  return findSimilarChunks(await embedQuery(query), limit)
 }
