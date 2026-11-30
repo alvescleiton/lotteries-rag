@@ -4,6 +4,7 @@ import { Logo } from "./logo";
 const PAGES = [
   { id: "chat", href: "/", label: "Chat" },
   { id: "documents", href: "/documents", label: "Documentos" },
+  { id: "search", href: "/search", label: "Busca" },
 ] as const;
 
 type SiteHeaderProps = { current: (typeof PAGES)[number]["id"] };
@@ -11,7 +12,7 @@ type SiteHeaderProps = { current: (typeof PAGES)[number]["id"] };
 export function SiteHeader({ current }: SiteHeaderProps) {
   return (
     <header className="shrink-0 border-b border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-800">
-      <div className="mx-auto flex min-h-16 max-w-3xl items-center justify-between gap-4 px-4 sm:px-6">
+      <div className="mx-auto flex min-h-16 max-w-3xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-2 sm:px-6">
         <Logo />
         <nav aria-label="Principal" className="flex gap-1">
           {PAGES.map(({ id, href, label }) => (
