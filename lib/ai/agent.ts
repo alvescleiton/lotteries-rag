@@ -17,6 +17,8 @@ import { runSearchDocuments, searchDocumentsTool } from './tools'
 // Limite de chamadas ao modelo: sem ele, um agente pode ficar em laço e gastar sem parar.
 const MAX_TURNS = 4
 
+const NO_SEARCH_ANSWER = 'Posso ajudar com dúvidas sobre loterias. O que você quer saber?'
+
 const SYSTEM_PROMPT = `Você explica como funcionam as loterias.
 Use a ferramenta search_documents para consultar os documentos antes de responder. Você pode buscar mais de uma vez.
 Responda somente com base nos resultados das buscas. Não use conhecimento próprio.
@@ -155,7 +157,12 @@ export async function runAgent(history: ChatMessage[]): Promise<AgentAnswer> {
     const sources = toSources(response.content, retrieved)
 
     // Regra de ouro: sem citação, a resposta não é entregue.
-    if (sources.length === 0) return { answer: NOT_FOUND, sources, debug }
+        // Regra de ouro: sem citação, o texto do modelo não é entregue.
+    if (sources.length === 0) {
+      const answer = searches.length === 0 ? NO_SEARCH_ANSWER : NOT_FOUND
+
+      return { answer, sources, debug }
+    }
 
     return { answer: rawAnswer, sources, debug }
   }
