@@ -20,6 +20,8 @@ export type Debug = {
   outputTokens: number;
   queryEmbedding?: number[];
   timings?: { embedMs: number; searchMs: number; generateMs: number };
+  // Presente só quando a resposta vem do agente.
+  searches?: { query: string; resultCount: number }[];
 };
 
 export type Message = {
@@ -195,6 +197,73 @@ function Walkthrough({
   );
 }
 
+function AgentWalkthrough({
+  question,
+  answer,
+  sources,
+  debug,
+}: {
+  question: string;
+  answer: string;
+  sources: Source[];
+  debug: Debug;
+}) {
+  const searches = debug.searches ?? [];
+  const refused = debug.stopReason === "refusal";
+
+  return (
+    <details className="mt-1 text-sm">
+      <summary className={`${SUMMARY} text-zinc-600 dark:text-zinc-300`}>
+        Passo a passo do agente ({searches.length}{" "}
+        {searches.length === 1 ? "busca" : "buscas"})
+      </summary>
+      <ol className="mt-2 flex flex-col gap-2">
+        <Step title="A pergunta foi digitada" tool="Next.js">
+          <p className={CODE}>{question}</p>
+        </Step>
+
+        {searches.length === 0 ? (
+          <Step title="O modelo decidiu não buscar" tool="Claude">
+            <p>Nenhum documento foi consultado.</p>
+          </Step>
+        ) : (
+          searches.map(({ query, resultCount }, index) => (
+            <Step
+              key={index}
+              title={`O modelo pediu a busca ${index + 1}`}
+              tool="search_documents · executada pelo nosso código"
+            >
+              <p className={CODE}>{query}</p>
+              <p>Trechos devolvidos ao modelo: {resultCount}</p>
+            </Step>
+          ))
+        )}
+
+        <Step title="O modelo respondeu" tool={`${debug.model}`}>
+          <p className={`${CODE} whitespace-pre-wrap`}>
+            {debug.rawAnswer || "(vazia)"}
+          </p>
+          <p>
+            Total: {debug.inputTokens} tokens de entrada e {debug.outputTokens}{" "}
+            de saída.
+          </p>
+        </Step>
+
+        <Step title="O sistema conferiu a fonte" tool="Regra no código">
+          <p>
+            {refused
+              ? "O modelo recusou a pergunta."
+              : sources.length > 0
+                ? `Há fonte (${sources.length}): a resposta foi exibida.`
+                : "Não há fonte: o sistema não entrega a resposta do modelo como válida."}
+          </p>
+          <p className={`${CODE} whitespace-pre-wrap`}>{answer}</p>
+        </Step>
+      </ol>
+    </details>
+  );
+}
+
 function DebugPanel({ debug }: { debug: Debug }) {
   const { retrieved, rawAnswer, model, stopReason } = debug;
 
@@ -265,14 +334,23 @@ export function ChatMessage({
           {content}
         </p>
         {sources && sources.length > 0 && <Sources sources={sources} />}
-        {debug && question && (
-          <Walkthrough
-            question={question}
-            answer={content}
-            sources={sources ?? []}
-            debug={debug}
-          />
-        )}
+        {debug &&
+          question &&
+          (debug.searches ? (
+            <AgentWalkthrough
+              question={question}
+              answer={content}
+              sources={sources ?? []}
+              debug={debug}
+            />
+          ) : (
+            <Walkthrough
+              question={question}
+              answer={content}
+              sources={sources ?? []}
+              debug={debug}
+            />
+          ))}
         {debug && <DebugPanel debug={debug} />}
       </div>
     </div>

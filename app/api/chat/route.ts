@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { ask } from '@/lib/ai/ask'
+import { runAgent } from '@/lib/ai/agent'
 import { AIUnavailableError } from '@/lib/ai/errors'
 
 const messageSchema = z.object({
@@ -27,7 +27,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    return Response.json(await ask(result.data.messages))
+    return Response.json(await runAgent(result.data.messages))
   } catch (error) {
     console.error('[chat]', error)
 
