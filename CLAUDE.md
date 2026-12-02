@@ -43,21 +43,11 @@ Primeiro na mão, depois com LangChain, para entender o que o framework abstrai.
 - [x] 2. Importação: tela de upload, leitura do PDF e chunks visíveis na tela
 - [x] 3. Embeddings + pgvector: salvar os chunks e buscar por similaridade
 - [x] 4. RAG: chat responde só pelos documentos, com fonte e painel de debug
-- [ ] 5. Agente na mão: busca vira ferramenta
+- [x] 5. Agente na mão: busca vira ferramenta
 - [ ] 6. Mesmo agente com LangChain (comparar)
 - [ ] 7. Apresentação para o time
 
 ## Onde parei
-Etapa 4 concluída: o chat responde só pelos documentos, com citação (blocos search_result),
-painel de debug e "Passo a passo" do fluxo.
-Próximo: etapa 5 (agente na mão: a busca vira ferramenta).
-
-Limitações conhecidas:
-- A busca usa só a última pergunta; "E a Lotofácil?" perde o contexto (a etapa 5 deve resolver).
-- Perguntas fora do assunto chegam a 0,81 de similaridade; não dá para confiar só em um corte.
-- Sem login; Debug, Passo a passo e /search expõem os trechos. Só serve para estudo local.
-- A pergunta, o histórico e os trechos vão para a API da Anthropic.
-
-Ideias para a apresentação:
-- Comparar RAG com enviar o documento inteiro (custo, tempo, acertos).
-- "O vetor serve para achar; o texto serve para responder."
+Etapa 5 concluída: agente na mão (lib/ai/agent.ts) com a ferramenta search_documents e limite de 4 voltas.
+O RAG fixo continua em lib/ai/ask.ts para comparação.
+Próximo: etapa 6 (mesmo agente com LangChain).
