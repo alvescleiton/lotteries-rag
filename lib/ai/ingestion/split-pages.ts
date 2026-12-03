@@ -1,10 +1,5 @@
 import { RecursiveCharacterTextSplitter } from '@langchain/textsplitters'
-import type { DocumentPage } from './read-pdf'
-
-export type Chunk = {
-  page: number
-  content: string
-}
+import type { Chunk, DocumentPage } from '../types'
 
 const splitter = new RecursiveCharacterTextSplitter({
   chunkSize: 800,

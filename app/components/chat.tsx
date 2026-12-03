@@ -1,12 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import {
-  ChatMessage,
-  ENGINE_LABELS,
-  type Engine,
-  type Message,
-} from "./chat-message";
+import { ChatMessage, type Message } from "./chat-message";
 import { LogoMark } from "./logo";
 import { SiteHeader } from "./site-header";
 
@@ -27,13 +22,12 @@ const FOCUS_RING =
 
 /**
  * Contrato com a rota:
- * POST /api/chat  { messages: { role, content }[], engine: "manual" | "langchain" }
+ * POST /api/chat  { messages: { role, content }[] }
  *   2xx  → { answer: string, sources?: Source[], debug?: Debug }
  *   erro → { error: string } (texto mostrado ao usuário)
  */
 async function requestAnswer(
   messages: Message[],
-  engine: Engine,
   signal: AbortSignal,
 ): Promise<Message> {
   const response = await fetch("/api/chat", {
@@ -42,7 +36,6 @@ async function requestAnswer(
     // Fontes e debug ficam só na tela; o histórico leva apenas o texto.
     body: JSON.stringify({
       messages: messages.map(({ role, content }) => ({ role, content })),
-      engine,
     }),
     signal,
   });
@@ -56,7 +49,7 @@ async function requestAnswer(
 
   if (response.ok && typeof data?.answer === "string") {
     const { answer, sources, debug } = data;
-    return { role: "assistant", content: answer, sources, debug, engine };
+    return { role: "assistant", content: answer, sources, debug };
   }
   if (typeof data?.error === "string") throw new Error(data.error);
   if (response.status === 404) {
@@ -70,7 +63,6 @@ export function Chat() {
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [engine, setEngine] = useState<Engine>("manual");
 
   const requestRef = useRef<AbortController | null>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -90,7 +82,7 @@ export function Chat() {
     setIsLoading(true);
 
     try {
-      const answer = await requestAnswer(history, engine, controller.signal);
+      const answer = await requestAnswer(history, controller.signal);
       if (controller.signal.aborted) return;
       setMessages([...history, answer]);
     } catch (cause) {
@@ -258,19 +250,7 @@ export function Chat() {
               </svg>
             </button>
           </form>
-          <div className="mt-1 flex min-h-11 flex-wrap items-center justify-between gap-x-4 px-3">
-            <label className="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-300">
-              Agente
-              <select
-                value={engine}
-                disabled={isLoading}
-                onChange={(event) => setEngine(event.target.value as Engine)}
-                className={`min-h-11 rounded-full border border-zinc-300 bg-white px-3 dark:border-zinc-600 dark:bg-zinc-800 ${FOCUS_RING}`}
-              >
-                <option value="manual">{ENGINE_LABELS.manual}</option>
-                <option value="langchain">{ENGINE_LABELS.langchain}</option>
-              </select>
-            </label>
+          <div className="mt-1 flex min-h-11 items-center justify-between gap-4 px-3">
             {!isEmpty && (
               <button
                 type="button"

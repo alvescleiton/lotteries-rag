@@ -1,7 +1,5 @@
-import { getPool } from './db'
-import type { Chunk } from './split-pages'
-
-export type EmbeddedChunk = Chunk & { embedding: number[] }
+import type { EmbeddedChunk } from '../types'
+import { getPool } from './client'
 
 export async function saveDocument(
   name: string,

@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { searchChunks } from '@/lib/ai/search'
+import { searchChunks } from '@/lib/ai/retrieval/search'
 
 const bodySchema = z.object({
   query: z.string().trim().min(1).max(500),

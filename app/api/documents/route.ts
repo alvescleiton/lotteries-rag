@@ -1,5 +1,5 @@
 import { InvalidDocumentError } from '@/lib/ai/errors'
-import { ingestDocument } from '@/lib/ai/ingest'
+import { ingestDocument } from '@/lib/ai/ingestion/ingest'
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024
 

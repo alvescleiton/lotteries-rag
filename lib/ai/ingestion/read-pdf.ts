@@ -1,12 +1,8 @@
 import { extractText, getDocumentProxy } from 'unpdf'
-import { InvalidDocumentError } from './errors'
+import { InvalidDocumentError } from '../errors'
+import type { DocumentPage } from '../types'
 
 const MAX_PAGES = 200
-
-export type DocumentPage = {
-  number: number
-  text: string
-}
 
 export async function readPdf(
   data: Uint8Array,

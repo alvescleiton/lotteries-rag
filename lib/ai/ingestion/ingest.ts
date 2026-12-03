@@ -1,6 +1,6 @@
-import { embedPassages } from './embeddings'
+import { saveDocument } from '../database/save-document'
+import { embedPassages } from '../retrieval/embeddings'
 import { readPdf } from './read-pdf'
-import { saveDocument } from './save-document'
 import { splitPages } from './split-pages'
 
 export async function ingestDocument(fileName: string, data: Uint8Array) {

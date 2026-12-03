@@ -1,6 +1,5 @@
 import { z } from 'zod'
-import { runAgent } from '@/lib/ai/agent'
-import { runLangChainAgent } from '@/lib/ai/langchain-agent'
+import { runAgent } from '@/lib/ai/agent/agent'
 import { AIUnavailableError } from '@/lib/ai/errors'
 
 const messageSchema = z.object({
@@ -14,7 +13,6 @@ const bodySchema = z.object({
     .min(1)
     .max(50)
     .refine((messages) => messages.at(-1)?.role === 'user'),
-  engine: z.enum(['manual', 'langchain']).default('manual'),
 })
 
 export async function POST(request: Request) {
@@ -29,10 +27,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const { messages, engine } = result.data
-    const run = engine === 'langchain' ? runLangChainAgent : runAgent
-
-    return Response.json(await run(messages))
+    return Response.json(await runAgent(result.data.messages))
   } catch (error) {
     console.error('[chat]', error)
 

@@ -3,8 +3,6 @@ import { pipeline, type FeatureExtractionPipeline } from '@huggingface/transform
 const MODEL = 'Xenova/multilingual-e5-small'
 const BATCH_SIZE = 16
 
-export const EMBEDDING_DIMENSIONS = 384
-
 let extractorPromise: Promise<FeatureExtractionPipeline> | undefined
 
 function getExtractor(): Promise<FeatureExtractionPipeline> {
