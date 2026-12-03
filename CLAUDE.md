@@ -18,17 +18,26 @@ Documentos: material público importado pela tela de documentos (não versionado
 - Transformers.js + Xenova/multilingual-e5-small (embeddings locais, 384 dimensões,
   prefixos "passage: " e "query: ")
 - Postgres + pgvector via Docker Compose
-- unpdf (leitura de PDF) e LangChain.js (chunking, versão "framework" do agente)
+- unpdf (leitura de PDF) e LangChain.js (chunking e agente)
 - Zod
 
 ## Estrutura
 - lib/ai/  → núcleo de IA em TS puro, SEM depender do Next
+  - agent/      → responder perguntas (agent.ts: runAgent; ferramenta, prompts, citações)
+  - ingestion/  → importar PDF (ingest.ts: ingestDocument; leitura e chunks)
+  - retrieval/  → embeddings e busca por similaridade
+  - database/   → conexão e gravação no Postgres
+  - types.ts    → formatos de dados compartilhados
+  - errors.ts
 - app/     → telas e rotas de API, só como "casca" que chama lib/ai
+- db/      → schema.sql
 - Código em inglês. Mensagens ao usuário e prompts em português.
 - Testes manuais pelo navegador, sem scripts de terminal.
 
 ## Princípio didático
 Primeiro na mão, depois com LangChain, para entender o que o framework abstrai.
+O sistema atual mantém só a versão com LangChain; a versão na mão está na tag
+`versao-na-mao`.
 
 ## Regra de ouro
 - Responder SOMENTE com base nos documentos importados no banco vetorial.
@@ -48,6 +57,13 @@ Primeiro na mão, depois com LangChain, para entender o que o framework abstrai.
 - [ ] 7. Apresentação para o time
 
 ## Onde parei
-Etapa 6 concluída: o mesmo agente com LangChain (lib/ai/langchain-agent.ts), com seletor no chat
-para comparar. As citações (search_result) funcionam através do framework.
+Etapa 6 concluída e sistema simplificado: só o agente com LangChain (lib/ai/agent/agent.ts),
+com lib/ai organizada em pastas. As citações (search_result) funcionam através do framework.
 Próximo: etapa 7 (apresentação para o time).
+
+Limitações conhecidas:
+- Sem login; o chat (fontes, passo a passo, debug) e /search expõem os trechos. Só para estudo local.
+- A pergunta, o histórico e os trechos vão para a API da Anthropic.
+- Não ativar o tracing do LangSmith sem avaliar: ele envia perguntas e trechos para fora.
+- Perguntas fora do assunto chegam a 0,81 de similaridade; um corte por similaridade não basta.
+- A regra de ouro confere se há citação, não se o texto foi bem interpretado.
