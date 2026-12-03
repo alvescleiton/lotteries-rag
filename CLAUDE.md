@@ -44,10 +44,10 @@ Primeiro na mão, depois com LangChain, para entender o que o framework abstrai.
 - [x] 3. Embeddings + pgvector: salvar os chunks e buscar por similaridade
 - [x] 4. RAG: chat responde só pelos documentos, com fonte e painel de debug
 - [x] 5. Agente na mão: busca vira ferramenta
-- [ ] 6. Mesmo agente com LangChain (comparar)
+- [x] 6. Mesmo agente com LangChain (comparar)
 - [ ] 7. Apresentação para o time
 
 ## Onde parei
-Etapa 5 concluída: agente na mão (lib/ai/agent.ts) com a ferramenta search_documents e limite de 4 voltas.
-O RAG fixo continua em lib/ai/ask.ts para comparação.
-Próximo: etapa 6 (mesmo agente com LangChain).
+Etapa 6 concluída: o mesmo agente com LangChain (lib/ai/langchain-agent.ts), com seletor no chat
+para comparar. As citações (search_result) funcionam através do framework.
+Próximo: etapa 7 (apresentação para o time).
