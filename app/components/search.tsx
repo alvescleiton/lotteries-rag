@@ -71,7 +71,7 @@ export function Search() {
     <div className="flex h-dvh flex-col bg-zinc-50 text-zinc-900 dark:bg-zinc-900 dark:text-zinc-100">
       <SiteHeader current="search" />
 
-      <main className="min-h-0 flex-1 overflow-y-auto">
+      <main className="relative min-h-0 flex-1 overflow-y-auto">
         <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
           <h1 className="text-3xl leading-tight font-semibold tracking-tight">
             Busca
