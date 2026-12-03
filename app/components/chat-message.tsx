@@ -24,11 +24,16 @@ export type Debug = {
   searches?: { query: string; resultCount: number }[];
 };
 
+export const ENGINE_LABELS = { manual: "Na mão", langchain: "LangChain" };
+
+export type Engine = keyof typeof ENGINE_LABELS;
+
 export type Message = {
   role: "user" | "assistant";
   content: string;
   sources?: Source[];
   debug?: Debug;
+  engine?: Engine;
 };
 
 const SUMMARY =
@@ -312,6 +317,7 @@ export function ChatMessage({
   content,
   sources,
   debug,
+  engine,
   question,
 }: Message & { question?: string }) {
   if (role === "user") {
@@ -333,6 +339,11 @@ export function ChatMessage({
           <span className="sr-only">Resposta: </span>
           {content}
         </p>
+        {engine && (
+          <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-300">
+            Agente: {ENGINE_LABELS[engine]}
+          </p>
+        )}
         {sources && sources.length > 0 && <Sources sources={sources} />}
         {debug &&
           question &&

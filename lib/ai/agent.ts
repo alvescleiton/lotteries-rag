@@ -15,11 +15,11 @@ import type { SearchResult } from './search'
 import { runSearchDocuments, searchDocumentsTool } from './tools'
 
 // Limite de chamadas ao modelo: sem ele, um agente pode ficar em laço e gastar sem parar.
-const MAX_TURNS = 4
+export const MAX_TURNS = 4
 
-const NO_SEARCH_ANSWER = 'Posso ajudar com dúvidas sobre loterias. O que você quer saber?'
+export const NO_SEARCH_ANSWER = 'Posso ajudar com dúvidas sobre loterias. O que você quer saber?'
 
-const SYSTEM_PROMPT = `Você explica como funcionam as loterias.
+export const SYSTEM_PROMPT = `Você explica como funcionam as loterias.
 Use a ferramenta search_documents para consultar os documentos antes de responder. Você pode buscar mais de uma vez.
 Responda somente com base nos resultados das buscas. Não use conhecimento próprio.
 Se os resultados não responderem à pergunta, responda exatamente: "${NOT_FOUND}"
