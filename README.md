@@ -42,9 +42,14 @@ db/schema.sql        extensão vector e tabelas
 
 | Caminho | O que faz |
 |---|---|
-| `/` | chat, com fontes, passo a passo do agente e debug |
+| `/` | chat; cada resposta tem o painel "Como essa resposta foi montada" |
 | `/documents` | importa um PDF e mostra os trechos gerados |
-| `/search` | busca por similaridade, sem o modelo de linguagem |
+| `/search` | busca por similaridade, sem o modelo de linguagem (só pelo endereço, fora do menu) |
+
+O painel do chat mostra, na ordem em que aconteceu: as chamadas ao Claude e seus
+tokens, a busca que ele escreveu, o vetor gerado, os trechos com similaridade
+(os citados aparecem destacados) e a conferência da regra de ouro. Ele também
+copia um SQL pronto para repetir a busca direto no banco.
 
 ## Stack
 
@@ -76,11 +81,11 @@ baixado no primeiro uso.
 5. Agente escrito na mão, com a busca como ferramenta
 6. O mesmo agente com LangChain.js, que é a versão atual
 
-O agente escrito na mão e o RAG de fluxo fixo estão na tag `versao-na-mao`.
+O agente escrito na mão e o RAG de fluxo fixo continuam no histórico de commits.
 
 ## Limitações
 
 - Uso local e didático: não há login.
-- O chat e a tela `/search` expõem os trechos dos documentos no navegador.
+- O painel do chat e a tela `/search` expõem trechos e vetores no navegador.
 - A pergunta, o histórico e os trechos são enviados à API da Anthropic.
 - A regra de ouro confere se há citação, não se o texto foi bem interpretado.
