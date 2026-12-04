@@ -278,7 +278,7 @@ function Trace({
       <ol className="mt-2 flex flex-col gap-2">
         <Step
           tone="app"
-          who="Navegador → servidor"
+          who="Navegador → aplicação"
           title="Pergunta enviada"
           meta={
             historyCount > 0
@@ -305,7 +305,7 @@ function Trace({
               <Step
                 key={searchIndex}
                 tone="server"
-                who="Nosso servidor · search_documents"
+                who="Aplicação · search_documents"
                 title={`Buscou e devolveu ${count(search.chunks.length, "trecho", "trechos")}`}
               >
                 <p className="font-medium">1. Busca escrita pelo Claude</p>
@@ -330,7 +330,7 @@ function Trace({
 
         <Step
           tone="server"
-          who="Nosso servidor · regra de ouro"
+          who="Aplicação · regra de ouro"
           title={verdict}
           meta={
             delivered
