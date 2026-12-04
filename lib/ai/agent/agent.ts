@@ -8,7 +8,7 @@ import {
   type BaseMessage,
 } from 'langchain'
 import { AIUnavailableError } from '../errors'
-import type { AgentAnswer, ChatMessage, SearchResult } from '../types'
+import type { AgentAnswer, ChatMessage, SearchOutcome } from '../types'
 import { toSources } from './citations'
 import { NO_SEARCH_ANSWER, NOT_FOUND, REFUSAL_ANSWER, SYSTEM_PROMPT } from './prompts'
 import { searchDocuments } from './search-tool'
@@ -40,8 +40,10 @@ const agent = createAgent({
 
 // Ponto de entrada: executar o agente, ler o que aconteceu e conferir a fonte.
 export async function runAgent(history: ChatMessage[]): Promise<AgentAnswer> {
+  const startedAt = performance.now()
   const messages = await invokeAgent(history)
-  const { final, debug } = readRun(messages.slice(history.length))
+  const durationMs = performance.now() - startedAt
+  const { final, debug } = readRun(messages.slice(history.length), durationMs)
 
   return checkSources(final, debug)
 }
@@ -65,26 +67,43 @@ async function invokeAgent(history: ChatMessage[]): Promise<BaseMessage[]> {
 }
 
 // Extrai das mensagens geradas as buscas feitas, os trechos e a resposta final.
-function readRun(generated: BaseMessage[]) {
+function readRun(generated: BaseMessage[], durationMs: number) {
   const aiMessages = generated.filter((message) => AIMessage.isInstance(message))
   const toolMessages = generated.filter((message) => ToolMessage.isInstance(message))
   const final = aiMessages.at(-1)
 
   if (!final) throw new AIUnavailableError()
 
-  const chunksOf = (message?: ToolMessage) => (message?.artifact ?? []) as SearchResult[]
+  // A ferramenta guarda no artifact o vetor da busca e os trechos encontrados.
+  const outcomeOf = (message?: ToolMessage) => message?.artifact as SearchOutcome | undefined
 
   const searches = aiMessages
     .flatMap((message) => message.tool_calls ?? [])
-    .map((call) => ({
-      query: String(call.args.query),
-      resultCount: chunksOf(toolMessages.find((message) => message.tool_call_id === call.id)).length,
+    .map((call) => {
+      const outcome = outcomeOf(toolMessages.find((message) => message.tool_call_id === call.id))
+
+      return {
+        query: String(call.args.query),
+        resultCount: outcome?.chunks.length ?? 0,
+        embedding: outcome?.queryEmbedding ?? [],
+      }
+    })
+
+  // Só conta o que foi mesmo ao modelo: o aviso de limite do middleware não tem consumo.
+  const modelCalls = aiMessages
+    .filter((message) => message.usage_metadata)
+    .map((message) => ({
+      inputTokens: message.usage_metadata?.input_tokens ?? 0,
+      outputTokens: message.usage_metadata?.output_tokens ?? 0,
+      searchCount: message.tool_calls?.length ?? 0,
     }))
 
   const debug: AgentAnswer['debug'] = {
+    modelCalls,
+    durationMs,
     searches,
     // Mesma ordem em que os trechos foram enviados: as citações apontam por posição.
-    retrieved: toolMessages.flatMap(chunksOf),
+    retrieved: toolMessages.flatMap((message) => outcomeOf(message)?.chunks ?? []),
     rawAnswer: final.text.trim(),
     model: String(final.response_metadata.model ?? MODEL),
     stopReason: (final.response_metadata.stop_reason as string | undefined) ?? null,

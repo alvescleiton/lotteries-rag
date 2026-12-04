@@ -7,12 +7,13 @@ import { SEARCH_QUERY_DESCRIPTION, SEARCH_TOOL_DESCRIPTION } from './prompts'
 // A ferramenta que o modelo pode pedir. Quem executa é o nosso código.
 export const searchDocuments = tool(
   async ({ query }) => {
-    const chunks = await searchChunks(query)
+    const outcome = await searchChunks(query)
+    const { chunks } = outcome
     const content =
       chunks.length > 0 ? chunks.map(toSearchResultBlock) : 'Nenhum trecho encontrado.'
 
-    // Duas saídas: `content` vai para o modelo; `chunks` fica só com o nosso código.
-    return [content, chunks]
+    // Duas saídas: `content` vai para o modelo; `outcome` (trechos e vetor) fica só com o nosso código.
+    return [content, outcome]
   },
   {
     name: 'search_documents',

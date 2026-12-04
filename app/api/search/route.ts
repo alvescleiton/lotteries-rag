@@ -17,7 +17,9 @@ export async function POST(request: Request) {
   }
 
   try {
-    return Response.json({ results: await searchChunks(result.data.query) })
+    const { chunks } = await searchChunks(result.data.query)
+
+    return Response.json({ results: chunks })
   } catch (error) {
     console.error('[search]', error)
 

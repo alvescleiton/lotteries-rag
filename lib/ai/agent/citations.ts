@@ -25,12 +25,17 @@ export function toSources(content: Anthropic.Beta.BetaContentBlock[], retrieved:
       if (citation.type !== 'search_result_location') continue
 
       // O índice segue a ordem em que os trechos foram enviados, a mesma de `retrieved`.
-      const { documentName, page } = retrieved[citation.search_result_index]
+      const chunk = retrieved[citation.search_result_index]
+
+      // Citação para um trecho que não enviamos não vale como fonte.
+      if (!chunk) continue
 
       sources.set(citation.search_result_index, {
-        documentName,
-        page,
-        citedText: citation.cited_text,
+        documentName: chunk.documentName,
+        page: chunk.page,
+        // Às vezes a API devolve `cited_text` vazio (aponta para um bloco que não existe
+        // no resultado). Como cada trecho é um bloco só, mostramos o trecho inteiro.
+        citedText: citation.cited_text.trim() ? citation.cited_text : chunk.content,
       })
     }
   }

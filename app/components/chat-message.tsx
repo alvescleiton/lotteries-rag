@@ -1,3 +1,4 @@
+import { Fragment, useState } from "react";
 import { LogoMark } from "./logo";
 
 export type Source = {
@@ -12,13 +13,24 @@ export type Debug = {
     page: number;
     content: string;
     similarity: number;
+    vectorPreview: number[];
   }[];
   rawAnswer: string;
   model: string;
   stopReason: string | null;
   inputTokens: number;
   outputTokens: number;
-  searches: { query: string; resultCount: number }[];
+  searches: {
+    query: string;
+    resultCount: number;
+    embedding: number[];
+  }[];
+  modelCalls: {
+    inputTokens: number;
+    outputTokens: number;
+    searchCount: number;
+  }[];
+  durationMs: number;
 };
 
 export type Message = {
@@ -37,155 +49,311 @@ const CARD =
 const EXCERPT =
   "mt-1 leading-relaxed wrap-anywhere whitespace-pre-wrap text-zinc-600 dark:text-zinc-300";
 
-function Sources({ sources }: { sources: Source[] }) {
+const TONES = {
+  app: "border-l-zinc-400",
+  server: "border-l-emerald-500",
+  model: "border-l-violet-500",
+};
+
+const CODE =
+  "rounded-lg bg-zinc-100 px-2 py-1 font-mono text-xs wrap-anywhere whitespace-pre-wrap dark:bg-zinc-900";
+
+const MUTED = "text-xs text-zinc-600 tabular-nums dark:text-zinc-300";
+
+function number(value: number) {
+  return value.toLocaleString("pt-BR");
+}
+
+function count(total: number, singular: string, plural: string) {
+  return `${number(total)} ${total === 1 ? singular : plural}`;
+}
+
+function vector(preview: number[]) {
+  return `[${preview.map((value) => value.toFixed(4)).join(", ")}, …]`;
+}
+
+// A busca de lib/ai/retrieval/search.ts, pronta para colar no DBeaver,
+// com a coluna do vetor a mais para estudo.
+function toSql(embedding: number[]) {
+  return `with pergunta as (
+  select '${JSON.stringify(embedding)}'::vector as v
+)
+select d.name, c.page,
+       1 - (c.embedding <=> p.v) as similaridade,
+       c.content,
+       c.embedding
+  from chunks c
+  join documents d on d.id = c.document_id
+ cross join pergunta p
+ order by c.embedding <=> p.v
+ limit 5;`;
+}
+
+function CopyButton({ label, text }: { label: string; text: string }) {
+  const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle");
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(text);
+      setStatus("copied");
+    } catch {
+      setStatus("failed");
+    }
+    setTimeout(() => setStatus("idle"), 2000);
+  }
+
   return (
-    <details className="mt-2 text-sm">
-      <summary className={`${SUMMARY} text-emerald-800 dark:text-emerald-300`}>
-        Fontes ({sources.length})
-      </summary>
-      <ol className="mt-2 flex flex-col gap-2">
-        {sources.map(({ documentName, page, citedText }, index) => (
-          <li key={index} className={CARD}>
-            <p className="font-semibold wrap-anywhere">
-              {documentName}, página {page}
-            </p>
-            <blockquote className={EXCERPT}>{citedText}</blockquote>
-          </li>
-        ))}
-      </ol>
-    </details>
+    <button
+      type="button"
+      onClick={() => void copy()}
+      className="min-h-11 rounded-full border border-zinc-300 px-4 text-xs font-medium hover:border-emerald-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 dark:border-zinc-600"
+    >
+      <span aria-live="polite">
+        {status === "copied"
+          ? "Copiado"
+          : status === "failed"
+            ? "Não foi possível copiar"
+            : label}
+      </span>
+    </button>
+  );
+}
+
+function Encoding({ embedding }: { embedding: number[] }) {
+  return (
+    <>
+      <p className={CODE}>{vector(embedding.slice(0, 6))}</p>
+      <details>
+        <summary className={`${SUMMARY} text-xs`}>
+          Ver os {embedding.length} números
+        </summary>
+        <p className={CODE}>{JSON.stringify(embedding)}</p>
+      </details>
+      <div className="flex flex-wrap gap-2">
+        <CopyButton label="Copiar vetor" text={JSON.stringify(embedding)} />
+        <CopyButton label="Copiar SQL para o DBeaver" text={toSql(embedding)} />
+      </div>
+    </>
   );
 }
 
 function Step({
+  tone,
+  who,
   title,
-  tool,
+  meta,
   children,
 }: {
+  tone: keyof typeof TONES;
+  who: string;
   title: string;
-  tool: string;
-  children: React.ReactNode;
+  meta?: string;
+  children?: React.ReactNode;
 }) {
   return (
-    <li className={CARD}>
+    <li className={`${CARD} border-l-4 ${TONES[tone]}`}>
+      <p className={MUTED}>{who}</p>
       <p className="font-semibold">{title}</p>
-      <p className="text-xs text-zinc-600 dark:text-zinc-300">{tool}</p>
-      <div className="mt-2 flex flex-col gap-1 leading-relaxed wrap-anywhere">
-        {children}
-      </div>
+      {meta && <p className={MUTED}>{meta}</p>}
+      {children && (
+        <div className="mt-2 flex flex-col gap-2 leading-relaxed wrap-anywhere">
+          {children}
+        </div>
+      )}
     </li>
   );
 }
 
-const CODE =
-  "rounded-lg bg-zinc-100 px-2 py-1 font-mono text-xs dark:bg-zinc-900";
+function Chunks({
+  chunks,
+  sources,
+}: {
+  chunks: Debug["retrieved"];
+  sources: Source[];
+}) {
+  return (
+    <ol className="flex flex-col gap-1">
+      {chunks.map((chunk, index) => {
+        const { documentName, page, content, similarity } = chunk;
+        const cited = sources.some(
+          (source) =>
+            source.documentName === documentName &&
+            source.page === page &&
+            source.citedText === content,
+        );
 
-function Walkthrough({
+        return (
+          <li
+            key={index}
+            className={`rounded-lg border px-2 ${
+              cited
+                ? "border-emerald-500 bg-emerald-50 dark:bg-emerald-950"
+                : "border-zinc-200 dark:border-zinc-700"
+            }`}
+          >
+            <details>
+              <summary className={`${SUMMARY} text-xs tabular-nums`}>
+                Similaridade {similarity.toFixed(3)} · {documentName}, página{" "}
+                {page}
+                {cited && " · citado na resposta"}
+              </summary>
+              <div className="mb-2 flex flex-col gap-1">
+                <p className={MUTED}>Texto enviado ao Claude:</p>
+                <p className={EXCERPT}>{content}</p>
+                <p className={MUTED}>
+                  Na importação, “passage: ” + este texto virou o vetor:
+                </p>
+                <p className={CODE}>{vector(chunk.vectorPreview)}</p>
+              </div>
+            </details>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+// Reconstrói a ordem real: cada chamada ao modelo, e as buscas que ela pediu.
+function groupByCall({ modelCalls, searches, retrieved }: Debug) {
+  let searchStart = 0;
+  let chunkStart = 0;
+
+  return modelCalls.map((call) => {
+    const callSearches = searches
+      .slice(searchStart, searchStart + call.searchCount)
+      .map((search) => {
+        const chunks = retrieved.slice(
+          chunkStart,
+          chunkStart + search.resultCount,
+        );
+        chunkStart += search.resultCount;
+        return { ...search, chunks };
+      });
+    searchStart += call.searchCount;
+
+    return { ...call, searches: callSearches };
+  });
+}
+
+function Trace({
   question,
+  historyCount,
   answer,
   sources,
   debug,
 }: {
   question: string;
+  historyCount: number;
   answer: string;
   sources: Source[];
   debug: Debug;
 }) {
-  const { searches } = debug;
-  const refused = debug.stopReason === "refusal";
+  const calls = groupByCall(debug);
+  const seconds = (debug.durationMs / 1000).toLocaleString("pt-BR", {
+    maximumFractionDigits: 1,
+  });
+  const delivered = answer === debug.rawAnswer;
+  const verdict =
+    debug.stopReason === "refusal"
+      ? "O modelo recusou a pergunta."
+      : sources.length > 0
+        ? `Há citação (${count(sources.length, "trecho", "trechos")}).`
+        : debug.searches.length === 0
+          ? "Não houve busca nem citação."
+          : "Houve busca, mas nenhuma citação.";
 
   return (
     <details className="mt-1 text-sm">
       <summary className={`${SUMMARY} text-zinc-600 dark:text-zinc-300`}>
-        Passo a passo do agente ({searches.length}{" "}
-        {searches.length === 1 ? "busca" : "buscas"})
+        Como essa resposta foi montada
+        <span className="font-normal tabular-nums">
+          {" "}
+          · {count(calls.length, "chamada", "chamadas")} ao Claude ·{" "}
+          {count(debug.searches.length, "busca", "buscas")} ·{" "}
+          {count(sources.length, "trecho citado", "trechos citados")} · {seconds}{" "}
+          s
+        </span>
       </summary>
+
       <ol className="mt-2 flex flex-col gap-2">
-        <Step title="A pergunta foi digitada" tool="Next.js">
+        <Step
+          tone="app"
+          who="Navegador → servidor"
+          title="Pergunta enviada"
+          meta={
+            historyCount > 0
+              ? `Junto com ${count(historyCount, "mensagem anterior", "mensagens anteriores")} da conversa`
+              : "Primeira mensagem da conversa"
+          }
+        >
           <p className={CODE}>{question}</p>
         </Step>
 
-        {searches.length === 0 ? (
-          <Step title="O modelo decidiu não buscar" tool="Claude">
-            <p>Nenhum documento foi consultado.</p>
-          </Step>
-        ) : (
-          searches.map(({ query, resultCount }, index) => (
+        {calls.map((call, index) => (
+          <Fragment key={index}>
             <Step
-              key={index}
-              title={`O modelo pediu a busca ${index + 1}`}
-              tool="search_documents · executada pelo nosso código"
-            >
-              <p className={CODE}>{query}</p>
-              <p>Trechos devolvidos ao modelo: {resultCount}</p>
-            </Step>
-          ))
-        )}
+              tone="model"
+              who={`Claude · chamada ${index + 1}`}
+              title={
+                call.searches.length > 0
+                  ? `Decidiu buscar (${count(call.searches.length, "busca", "buscas")})`
+                  : "Escreveu a resposta"
+              }
+              meta={`${number(call.inputTokens)} tokens de entrada, ${number(call.outputTokens)} de saída`}
+            />
+            {call.searches.map((search, searchIndex) => (
+              <Step
+                key={searchIndex}
+                tone="server"
+                who="Nosso servidor · search_documents"
+                title={`Buscou e devolveu ${count(search.chunks.length, "trecho", "trechos")}`}
+              >
+                <p className="font-medium">1. Busca escrita pelo Claude</p>
+                <p className={CODE}>query: {search.query}</p>
+                <p className="font-medium">
+                  2. Encoding: o texto vira {search.embedding.length} números
+                </p>
+                <p className={MUTED}>Transformers.js, multilingual-e5-small</p>
+                <Encoding embedding={search.embedding} />
+                <p className="font-medium">
+                  3. O pgvector compara com os vetores dos trechos
+                </p>
+                <p className={MUTED}>
+                  A similaridade mede proximidade de assunto, não se o trecho tem
+                  a resposta. Quem escolhe o que citar é o Claude.
+                </p>
+                <Chunks chunks={search.chunks} sources={sources} />
+              </Step>
+            ))}
+          </Fragment>
+        ))}
 
-        <Step title="O modelo respondeu" tool={debug.model}>
-          <p className={`${CODE} whitespace-pre-wrap`}>
-            {debug.rawAnswer || "(vazia)"}
-          </p>
-          <p>
-            Total: {debug.inputTokens} tokens de entrada e {debug.outputTokens}{" "}
-            de saída.
-          </p>
-        </Step>
-
-        <Step title="O sistema conferiu a fonte" tool="Regra no código">
-          <p>
-            {refused
-              ? "O modelo recusou a pergunta."
-              : sources.length > 0
-                ? `Há fonte (${sources.length}): a resposta foi exibida.`
-                : "Não há fonte: o sistema não entrega a resposta do modelo como válida."}
-          </p>
-          <p className={`${CODE} whitespace-pre-wrap`}>{answer}</p>
+        <Step
+          tone="server"
+          who="Nosso servidor · regra de ouro"
+          title={verdict}
+          meta={
+            delivered
+              ? "O texto do modelo foi entregue."
+              : "O texto do modelo foi descartado e trocado por uma mensagem padrão."
+          }
+        >
+          {!delivered && (
+            <>
+              <p>O que o modelo escreveu:</p>
+              <p className={CODE}>{debug.rawAnswer || "(vazio)"}</p>
+              <p>O que o usuário recebeu:</p>
+              <p className={CODE}>{answer}</p>
+            </>
+          )}
         </Step>
       </ol>
-    </details>
-  );
-}
 
-function DebugPanel({ debug }: { debug: Debug }) {
-  const { retrieved, rawAnswer, model, stopReason } = debug;
-
-  return (
-    <details className="mt-1 text-sm">
-      <summary className={`${SUMMARY} text-zinc-600 dark:text-zinc-300`}>
-        Debug
-      </summary>
-      <div className="mt-2 flex flex-col gap-3">
-        <dl className="grid grid-cols-[auto_1fr] gap-x-4 tabular-nums">
-          <dt>Modelo</dt>
-          <dd>{model}</dd>
-          <dt>Parada</dt>
-          <dd>{stopReason ?? "nenhuma"}</dd>
-          <dt>Tokens de entrada</dt>
-          <dd>{debug.inputTokens}</dd>
-          <dt>Tokens de saída</dt>
-          <dd>{debug.outputTokens}</dd>
-        </dl>
-
-        <div className={CARD}>
-          <p className="font-semibold">Resposta bruta do modelo</p>
-          <p className={EXCERPT}>{rawAnswer || "(vazia)"}</p>
-        </div>
-
-        <p className="font-semibold">Trechos recuperados ({retrieved.length})</p>
-        <ol className="flex flex-col gap-2">
-          {retrieved.map(
-            ({ documentName, page, content, similarity }, index) => (
-              <li key={index} className={CARD}>
-                <p className="font-semibold wrap-anywhere tabular-nums">
-                  {similarity.toFixed(3)} · {documentName}, página {page}
-                </p>
-                <p className={EXCERPT}>{content}</p>
-              </li>
-            ),
-          )}
-        </ol>
-      </div>
+      <p className={`${MUTED} mt-2`}>
+        Total: {number(debug.inputTokens)} tokens de entrada,{" "}
+        {number(debug.outputTokens)} de saída · modelo {debug.model} · parada{" "}
+        {debug.stopReason ?? "não informada"}
+      </p>
     </details>
   );
 }
@@ -196,7 +364,8 @@ export function ChatMessage({
   sources,
   debug,
   question,
-}: Message & { question?: string }) {
+  historyCount = 0,
+}: Message & { question?: string; historyCount?: number }) {
   if (role === "user") {
     return (
       <div className="flex justify-end">
@@ -216,16 +385,15 @@ export function ChatMessage({
           <span className="sr-only">Resposta: </span>
           {content}
         </p>
-        {sources && sources.length > 0 && <Sources sources={sources} />}
         {debug && question && (
-          <Walkthrough
+          <Trace
             question={question}
+            historyCount={historyCount}
             answer={content}
             sources={sources ?? []}
             debug={debug}
           />
         )}
-        {debug && <DebugPanel debug={debug} />}
       </div>
     </div>
   );

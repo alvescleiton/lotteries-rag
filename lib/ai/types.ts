@@ -25,6 +25,14 @@ export type SearchResult = {
   page: number
   content: string
   similarity: number
+  // Primeiros números do vetor salvo na importação, só para exibir.
+  vectorPreview: number[]
+}
+
+export type SearchOutcome = {
+  // Vetor gerado a partir da pergunta ("query: ...").
+  queryEmbedding: number[]
+  chunks: SearchResult[]
 }
 
 // Resposta
@@ -39,7 +47,11 @@ export type AgentAnswer = {
   sources: Source[]
   // Bastidores do agente, exibidos na tela.
   debug: {
-    searches: { query: string; resultCount: number }[]
+    // Uma entrada por chamada ao modelo, na ordem em que aconteceram.
+    modelCalls: { inputTokens: number; outputTokens: number; searchCount: number }[]
+    durationMs: number
+    // `embedding` é o vetor completo da busca, para exibir e testar no banco.
+    searches: { query: string; resultCount: number; embedding: number[] }[]
     retrieved: SearchResult[]
     rawAnswer: string
     model: string

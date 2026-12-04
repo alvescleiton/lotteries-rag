@@ -171,6 +171,7 @@ export function Chat() {
                   key={index}
                   {...message}
                   question={messages[index - 1]?.content}
+                  historyCount={Math.max(index - 1, 0)}
                 />
               ))}
             </div>

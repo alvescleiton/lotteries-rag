@@ -4,10 +4,10 @@ import { Logo } from "./logo";
 const PAGES = [
   { id: "chat", href: "/", label: "Chat" },
   { id: "documents", href: "/documents", label: "Documentos" },
-  { id: "search", href: "/search", label: "Busca" },
 ] as const;
 
-type SiteHeaderProps = { current: (typeof PAGES)[number]["id"] };
+// Sem `current` quando a página não está no menu (ex.: /search, só pela URL).
+type SiteHeaderProps = { current?: (typeof PAGES)[number]["id"] };
 
 export function SiteHeader({ current }: SiteHeaderProps) {
   return (
