@@ -54,6 +54,8 @@ export type AgentAnswer = {
     searches: { query: string; resultCount: number; embedding: number[] }[]
     retrieved: SearchResult[]
     rawAnswer: string
+    // Instruções enviadas ao modelo em toda chamada.
+    systemPrompt: string
     model: string
     stopReason: string | null
     inputTokens: number

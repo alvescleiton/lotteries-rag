@@ -105,6 +105,7 @@ function readRun(generated: BaseMessage[], durationMs: number) {
     // Mesma ordem em que os trechos foram enviados: as citações apontam por posição.
     retrieved: toolMessages.flatMap((message) => outcomeOf(message)?.chunks ?? []),
     rawAnswer: final.text.trim(),
+    systemPrompt: SYSTEM_PROMPT,
     model: String(final.response_metadata.model ?? MODEL),
     stopReason: (final.response_metadata.stop_reason as string | undefined) ?? null,
     inputTokens: aiMessages.reduce((sum, m) => sum + (m.usage_metadata?.input_tokens ?? 0), 0),
