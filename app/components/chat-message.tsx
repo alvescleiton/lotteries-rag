@@ -107,7 +107,7 @@ function CopyButton({ label, text }: { label: string; text: string }) {
     <button
       type="button"
       onClick={() => void copy()}
-      className="min-h-11 rounded-full border border-zinc-300 px-4 text-xs font-medium hover:border-emerald-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 dark:border-zinc-600"
+      className="min-h-8 rounded-full border border-zinc-300 px-3 text-xs font-medium hover:border-emerald-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 dark:border-zinc-600"
     >
       <span aria-live="polite">
         {status === "copied"
@@ -130,9 +130,8 @@ function Encoding({ embedding }: { embedding: number[] }) {
         </summary>
         <p className={CODE}>{JSON.stringify(embedding)}</p>
       </details>
-      <div className="flex flex-wrap gap-2">
-        <CopyButton label="Copiar vetor" text={JSON.stringify(embedding)} />
-        <CopyButton label="Copiar SQL para o DBeaver" text={toSql(embedding)} />
+      <div>
+        <CopyButton label="Copiar SQL" text={toSql(embedding)} />
       </div>
     </>
   );
@@ -358,13 +357,13 @@ function Augmentation({
           5. Resultado da busca:{" "}
           {count(chunks.length, "trecho", "trechos")}
         </summary>
-        <ol className="flex flex-col gap-2">
+        <ol className={`${CODE} flex flex-col gap-4 py-2`}>
           {chunks.map(({ documentName, page, content }, index) => (
             <li key={index}>
-              <p className={MUTED}>
+              <p className="font-semibold underline underline-offset-2">
                 {documentName}, página {page}
               </p>
-              <p className={EXCERPT}>{content}</p>
+              <p className="mt-1">{content}</p>
             </li>
           ))}
         </ol>
